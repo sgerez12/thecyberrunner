@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Tech Runner: Boss Finale</title>
+  <title>5th Grade: Tech Runner Boss Finale</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
     * {
@@ -35,13 +35,13 @@
     const ENTRY_GRADE = "entry.698645312";
     const ENTRY_STARS = "entry.463989325";
 
-    const GRADE_LABEL = "4thGrade";
-    const REQUIRED_GRADE = 4;
+    const GRADE_LABEL = "5thGrade";
+    const REQUIRED_GRADE = 5;
     const ACTIVITY_SLUG = "5-tech-runner";
     const STATION_TITLE = "Tech Runner: Boss Finale";
     const CLASS_DIRECTORY = {
-      "4a4a": { classCode: "4a4a", className: "4th Grade A", grade: 4 },
-      "4b4b": { classCode: "4b4b", className: "4th Grade B", grade: 4 }
+      "5a5a": { classCode: "5a5a", className: "5th Grade A", grade: 5 },
+      "5b5b": { classCode: "5b5b", className: "5th Grade B", grade: 5 }
     };
     const ALLOWED_CODES = Object.keys(CLASS_DIRECTORY);
 
@@ -184,28 +184,28 @@
       }).catch(err => console.error("Form sync error:", err));
     }
 
-    // ==================== SESSION & PROGRESS STATE (4A & 4B ONLY) ====================
+    // ==================== SESSION & PROGRESS STATE (5A & 5B ONLY) ====================
     let session = null;
     try {
-      const saved = localStorage.getItem("csweek_g5_bossrunner_session");
+      const saved = localStorage.getItem("csweek_g5_bossrunner_2_session");
       if (saved) {
         const parsed = JSON.parse(saved);
         if (Number(parsed.grade) === REQUIRED_GRADE && ALLOWED_CODES.includes(parsed.classCode)) {
           session = parsed;
         } else {
-          localStorage.removeItem("csweek_g5_bossrunner_session");
+          localStorage.removeItem("csweek_g5_bossrunner_2_session");
         }
       }
     } catch (e) {}
 
     let savedAttempt = null;
     try {
-      savedAttempt = JSON.parse(localStorage.getItem("csweek_g5_techrunner_attempt") || "null");
+      savedAttempt = JSON.parse(localStorage.getItem("csweek_g5_techrunner_2_attempt") || "null");
     } catch (e) {}
 
     function persistAttempt() {
       try {
-        localStorage.setItem("csweek_g5_techrunner_attempt", JSON.stringify({
+        localStorage.setItem("csweek_g5_techrunner_2_attempt", JSON.stringify({
           lives: runState.lives,
           starsEarned: runState.starsEarned,
           levelIdx: runState.levelIdx,
@@ -237,8 +237,8 @@
       }
       stopLoop();
       try {
-        localStorage.removeItem("csweek_g5_bossrunner_session");
-        localStorage.removeItem("csweek_g5_techrunner_attempt");
+        localStorage.removeItem("csweek_g5_bossrunner_2_session");
+        localStorage.removeItem("csweek_g5_techrunner_2_attempt");
       } catch (e) {}
       session = null;
       savedAttempt = null;
@@ -810,7 +810,7 @@
       const code = (inputEl ? inputEl.value : "").trim().toLowerCase();
 
       if (!code) {
-        errBox.textContent = "Please type 4a4a or 4b4b first!";
+        errBox.textContent = "Please type 5a5a or 5b5b first!";
         errBox.classList.remove("hidden");
         return;
       }
@@ -818,14 +818,14 @@
       const matchedClass = CLASS_DIRECTORY[code];
       if (!matchedClass) {
         playTone("bonk");
-        errBox.textContent = "Access denied! Only 4th Grade A (4a4a) and 4th Grade B (4b4b) can play this game.";
+        errBox.textContent = "Access denied! Only 5th Grade A (5a5a) and 5th Grade B (5b5b) can play this game.";
         errBox.classList.remove("hidden");
         return;
       }
 
       session = matchedClass;
       try {
-        localStorage.setItem("csweek_g5_bossrunner_session", JSON.stringify(session));
+        localStorage.setItem("csweek_g5_bossrunner_2_session", JSON.stringify(session));
       } catch (err) {}
       runState.phase = "GUIDE";
       renderVisualGuide();
@@ -837,7 +837,7 @@
           <div class="bg-white rounded-3xl shadow-xl max-w-md w-full p-7 border-4 border-amber-400">
             <div class="text-center mb-5">
               <div class="inline-block bg-rose-100 text-rose-800 font-extrabold text-xs uppercase tracking-wider px-3 py-1 rounded-full mb-2">
-                4th Grade A & B • Final Boss Station
+                5th Grade A & B • Final Boss Station
               </div>
               <div class="text-6xl mb-2">⚡</div>
               <h1 class="text-2xl md:text-3xl font-extrabold text-slate-800">${STATION_TITLE}</h1>
@@ -851,9 +851,9 @@
             <form id="loginForm" onsubmit="handleLoginSubmit(event)" class="space-y-4">
               <div>
                 <label for="classCodeInput" class="block text-center text-sm font-bold text-slate-700 mb-2">
-                  Enter Your Class Code (4a4a or 4b4b)
+                  Enter Your Class Code (5a5a or 5b5b)
                 </label>
-                <input id="classCodeInput" type="text" inputmode="text" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" placeholder="4a4a" required
+                <input id="classCodeInput" type="text" inputmode="text" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" placeholder="5a5a" required
                   class="w-full text-center text-3xl font-extrabold tracking-widest uppercase px-4 py-4 rounded-2xl border-2 border-slate-300 focus:border-amber-500 focus:outline-none bg-white" />
               </div>
 
@@ -898,7 +898,7 @@
             </p>
             <div class="text-4xl my-5 tracking-widest">⭐⭐⭐</div>
             <div class="bg-emerald-50 text-emerald-800 font-bold p-4 rounded-2xl border border-emerald-200">
-              All 3 stars have been sent! You beat the hardest challenge!
+              All 3 stars have been sent! You beat the hardest challenge in 5th Grade!
             </div>
           </div>`;
         return;
