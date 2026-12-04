@@ -37,8 +37,8 @@
 
     const GRADE_LABEL = "5thGrade";
     const REQUIRED_GRADE = 5;
-    const ACTIVITY_SLUG = "5-tech-runner";
-    const STATION_TITLE = "The Cyber Runner: Boss Finale";
+    const ACTIVITY_SLUG = "5-cyber-runner";
+    const STATION_TITLE = "The Cyber Runner";
     const CLASS_DIRECTORY = {
       "5a5a": { classCode: "5a5a", className: "5th Grade A", grade: 5 },
       "5b5b": { classCode: "5b5b", className: "5th Grade B", grade: 5 },
@@ -188,25 +188,25 @@
     // ==================== SESSION & PROGRESS STATE (5A, 5B & 5C ONLY) ====================
     let session = null;
     try {
-      const saved = localStorage.getItem("csweek_g5_bossrunner_3_session");
+      const saved = localStorage.getItem("csweek_g5_cyberrunner_session");
       if (saved) {
         const parsed = JSON.parse(saved);
         if (Number(parsed.grade) === REQUIRED_GRADE && ALLOWED_CODES.includes(parsed.classCode)) {
           session = parsed;
         } else {
-          localStorage.removeItem("csweek_g5_bossrunner_3_session");
+          localStorage.removeItem("csweek_g5_cyberrunner_session");
         }
       }
     } catch (e) {}
 
     let savedAttempt = null;
     try {
-      savedAttempt = JSON.parse(localStorage.getItem("csweek_g5_techrunner_3_attempt") || "null");
+      savedAttempt = JSON.parse(localStorage.getItem("csweek_g5_cyberrunner_attempt") || "null");
     } catch (e) {}
 
     function persistAttempt() {
       try {
-        localStorage.setItem("csweek_g5_techrunner_3_attempt", JSON.stringify({
+        localStorage.setItem("csweek_g5_cyberrunner_attempt", JSON.stringify({
           lives: runState.lives,
           starsEarned: runState.starsEarned,
           levelIdx: runState.levelIdx,
@@ -238,8 +238,8 @@
       }
       stopLoop();
       try {
-        localStorage.removeItem("csweek_g5_bossrunner_3_session");
-        localStorage.removeItem("csweek_g5_techrunner_3_attempt");
+        localStorage.removeItem("csweek_g5_cyberrunner_session");
+        localStorage.removeItem("csweek_g5_cyberrunner_attempt");
       } catch (e) {}
       session = null;
       savedAttempt = null;
@@ -678,7 +678,7 @@
             playTone("star");
             runState.feedback = {
               ok: true,
-              text: `⭐ Password "${lvl.word}" Cracked! Star Earned! Loading next boss stage...`
+              text: `⭐ Password "${lvl.word}" Cracked! Star Earned! Loading next stage...`
             };
             renderRunnerScreen();
             setTimeout(() => startLevelRun(runState.levelIdx + 1), 1700);
@@ -769,9 +769,9 @@
         <div class="bg-white rounded-3xl shadow-xl p-5 md:p-7 border-4 border-emerald-500">
           <div class="text-center mb-5">
             <span class="inline-block bg-rose-100 text-rose-800 font-extrabold text-xs uppercase tracking-wider px-3 py-1 rounded-full mb-1">
-              5th Grade Final Boss Station • High Difficulty
+              5th Grade Station • High Difficulty
             </span>
-            <h1 class="text-2xl md:text-3xl font-black text-slate-800">⚡ The Cyber Runner: Boss Finale</h1>
+            <h1 class="text-2xl md:text-3xl font-black text-slate-800">⚡ ${STATION_TITLE}</h1>
             <p class="text-slate-600 text-sm md:text-base font-medium mt-1">
               Beat the <strong>Countdown Timer ⏱️</strong> across 3 fast stages with <strong>3 ❤️ Lives</strong>!
             </p>
@@ -797,7 +797,7 @@
 
           <button type="button" onclick="beginFromGuide()"
             class="w-full bg-amber-400 hover:bg-amber-500 active:scale-95 transition text-slate-950 font-black text-xl md:text-2xl py-4 rounded-2xl shadow-lg border-b-4 border-amber-600">
-            START BOSS RUN! 🚀
+            START CYBER RUN! 🚀
           </button>
         </div>
       `;
@@ -826,7 +826,7 @@
 
       session = matchedClass;
       try {
-        localStorage.setItem("csweek_g5_bossrunner_3_session", JSON.stringify(session));
+        localStorage.setItem("csweek_g5_cyberrunner_session", JSON.stringify(session));
       } catch (err) {}
       runState.phase = "GUIDE";
       renderVisualGuide();
@@ -838,7 +838,7 @@
           <div class="bg-white rounded-3xl shadow-xl max-w-md w-full p-7 border-4 border-amber-400">
             <div class="text-center mb-5">
               <div class="inline-block bg-rose-100 text-rose-800 font-extrabold text-xs uppercase tracking-wider px-3 py-1 rounded-full mb-2">
-                5th Grade A, B & C • Final Boss Station
+                5th Grade A, B & C • Station
               </div>
               <div class="text-6xl mb-2">⚡</div>
               <h1 class="text-2xl md:text-3xl font-extrabold text-slate-800">${STATION_TITLE}</h1>
@@ -862,7 +862,7 @@
 
               <button id="loginBtn" type="submit"
                 class="w-full bg-amber-400 hover:bg-amber-500 active:scale-95 transition text-slate-900 font-extrabold text-xl py-4 rounded-2xl shadow-md">
-                Next: Boss Rules! ➡️
+                Next: Game Rules! ➡️
               </button>
             </form>
           </div>
@@ -877,9 +877,9 @@
         app.innerHTML = renderTopBar(false) + `
           <div class="bg-white rounded-3xl shadow-xl p-8 text-center border-4 border-rose-400 mt-4">
             <div class="text-6xl mb-3">💔</div>
-            <h2 class="text-3xl font-extrabold text-slate-800">Boss Run Over!</h2>
+            <h2 class="text-3xl font-extrabold text-slate-800">Cyber Run Over!</h2>
             <p class="text-slate-600 font-medium mt-2">
-              Tough final boss! You earned <strong>${runState.starsEarned} ${runState.starsEarned === 1 ? "star" : "stars"}</strong> for <span class="text-emerald-700 font-bold">${session.className}</span>.
+              Tough run! You earned <strong>${runState.starsEarned} ${runState.starsEarned === 1 ? "star" : "stars"}</strong> for <span class="text-emerald-700 font-bold">${session.className}</span>.
             </p>
             <div class="text-4xl my-5 tracking-widest">${"⭐".repeat(runState.starsEarned) || "⚡"}</div>
             <div class="bg-slate-100 text-slate-700 font-bold p-4 rounded-2xl">
@@ -895,7 +895,7 @@
             <div class="text-6xl mb-3 animate-bounce">🏆</div>
             <h2 class="text-3xl font-extrabold text-slate-800">CS Week Champion!</h2>
             <p class="text-slate-600 font-medium mt-2">
-              You conquered the Final Boss and earned <strong>3 stars</strong> for <span class="text-emerald-700 font-bold">${session.className}</span>!
+              You conquered ${STATION_TITLE} and earned <strong>3 stars</strong> for <span class="text-emerald-700 font-bold">${session.className}</span>!
             </p>
             <div class="text-4xl my-5 tracking-widest">⭐⭐⭐</div>
             <div class="bg-emerald-50 text-emerald-800 font-bold p-4 rounded-2xl border border-emerald-200">
