@@ -41,7 +41,8 @@
     const STATION_TITLE = "Tech Runner: Boss Finale";
     const CLASS_DIRECTORY = {
       "5a5a": { classCode: "5a5a", className: "5th Grade A", grade: 5 },
-      "5b5b": { classCode: "5b5b", className: "5th Grade B", grade: 5 }
+      "5b5b": { classCode: "5b5b", className: "5th Grade B", grade: 5 },
+      "5c5c": { classCode: "5c5c", className: "5th Grade C", grade: 5 }
     };
     const ALLOWED_CODES = Object.keys(CLASS_DIRECTORY);
 
@@ -184,28 +185,28 @@
       }).catch(err => console.error("Form sync error:", err));
     }
 
-    // ==================== SESSION & PROGRESS STATE (5A & 5B ONLY) ====================
+    // ==================== SESSION & PROGRESS STATE (5A, 5B & 5C ONLY) ====================
     let session = null;
     try {
-      const saved = localStorage.getItem("csweek_g5_bossrunner_2_session");
+      const saved = localStorage.getItem("csweek_g5_bossrunner_3_session");
       if (saved) {
         const parsed = JSON.parse(saved);
         if (Number(parsed.grade) === REQUIRED_GRADE && ALLOWED_CODES.includes(parsed.classCode)) {
           session = parsed;
         } else {
-          localStorage.removeItem("csweek_g5_bossrunner_2_session");
+          localStorage.removeItem("csweek_g5_bossrunner_3_session");
         }
       }
     } catch (e) {}
 
     let savedAttempt = null;
     try {
-      savedAttempt = JSON.parse(localStorage.getItem("csweek_g5_techrunner_2_attempt") || "null");
+      savedAttempt = JSON.parse(localStorage.getItem("csweek_g5_techrunner_3_attempt") || "null");
     } catch (e) {}
 
     function persistAttempt() {
       try {
-        localStorage.setItem("csweek_g5_techrunner_2_attempt", JSON.stringify({
+        localStorage.setItem("csweek_g5_techrunner_3_attempt", JSON.stringify({
           lives: runState.lives,
           starsEarned: runState.starsEarned,
           levelIdx: runState.levelIdx,
@@ -237,8 +238,8 @@
       }
       stopLoop();
       try {
-        localStorage.removeItem("csweek_g5_bossrunner_2_session");
-        localStorage.removeItem("csweek_g5_techrunner_2_attempt");
+        localStorage.removeItem("csweek_g5_bossrunner_3_session");
+        localStorage.removeItem("csweek_g5_techrunner_3_attempt");
       } catch (e) {}
       session = null;
       savedAttempt = null;
@@ -768,7 +769,7 @@
         <div class="bg-white rounded-3xl shadow-xl p-5 md:p-7 border-4 border-emerald-500">
           <div class="text-center mb-5">
             <span class="inline-block bg-rose-100 text-rose-800 font-extrabold text-xs uppercase tracking-wider px-3 py-1 rounded-full mb-1">
-              Final Boss Station • High Difficulty
+              5th Grade Final Boss Station • High Difficulty
             </span>
             <h1 class="text-2xl md:text-3xl font-black text-slate-800">⚡ Tech Runner: Boss Finale</h1>
             <p class="text-slate-600 text-sm md:text-base font-medium mt-1">
@@ -810,7 +811,7 @@
       const code = (inputEl ? inputEl.value : "").trim().toLowerCase();
 
       if (!code) {
-        errBox.textContent = "Please type 5a5a or 5b5b first!";
+        errBox.textContent = "Please type 5a5a, 5b5b, or 5c5c first!";
         errBox.classList.remove("hidden");
         return;
       }
@@ -818,14 +819,14 @@
       const matchedClass = CLASS_DIRECTORY[code];
       if (!matchedClass) {
         playTone("bonk");
-        errBox.textContent = "Access denied! Only 5th Grade A (5a5a) and 5th Grade B (5b5b) can play this game.";
+        errBox.textContent = "Access denied! Only 5th Grade A (5a5a), 5th Grade B (5b5b), and 5th Grade C (5c5c) can play this game.";
         errBox.classList.remove("hidden");
         return;
       }
 
       session = matchedClass;
       try {
-        localStorage.setItem("csweek_g5_bossrunner_2_session", JSON.stringify(session));
+        localStorage.setItem("csweek_g5_bossrunner_3_session", JSON.stringify(session));
       } catch (err) {}
       runState.phase = "GUIDE";
       renderVisualGuide();
@@ -837,7 +838,7 @@
           <div class="bg-white rounded-3xl shadow-xl max-w-md w-full p-7 border-4 border-amber-400">
             <div class="text-center mb-5">
               <div class="inline-block bg-rose-100 text-rose-800 font-extrabold text-xs uppercase tracking-wider px-3 py-1 rounded-full mb-2">
-                5th Grade A & B • Final Boss Station
+                5th Grade A, B & C • Final Boss Station
               </div>
               <div class="text-6xl mb-2">⚡</div>
               <h1 class="text-2xl md:text-3xl font-extrabold text-slate-800">${STATION_TITLE}</h1>
@@ -851,7 +852,7 @@
             <form id="loginForm" onsubmit="handleLoginSubmit(event)" class="space-y-4">
               <div>
                 <label for="classCodeInput" class="block text-center text-sm font-bold text-slate-700 mb-2">
-                  Enter Your Class Code (5a5a or 5b5b)
+                  Enter Your Class Code (5a5a, 5b5b, or 5c5c)
                 </label>
                 <input id="classCodeInput" type="text" inputmode="text" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" placeholder="5a5a" required
                   class="w-full text-center text-3xl font-extrabold tracking-widest uppercase px-4 py-4 rounded-2xl border-2 border-slate-300 focus:border-amber-500 focus:outline-none bg-white" />
