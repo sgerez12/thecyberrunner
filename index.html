@@ -276,13 +276,15 @@
       renderApp();
     }
 
-    // ==================== 3 PROGRESSIVE SIDE-SCROLLING JUMP LEVELS ====================
+    // ==================== 3 PROGRESSIVE SIDE-SCROLLING JUMP + UNSCRAMBLE LEVELS ====================
     const RUNNER_LEVELS = [
       {
         title: "Level 1 (Medium): Firewall Sprint",
-        hint: "Tap anywhere or press SPACE to jump over viruses (🦠) & grab 5 Data Orbs (💎)!",
+        hint: "Tap anywhere or press SPACE to jump over viruses (🦠) & grab 4 Letter Orbs (💎)!",
+        clue: "Clue: Information stored and processed by a computer (4 letters)",
+        word: "DATA",
         speed: 1.45,
-        targetOrbs: 5,
+        targetOrbs: 4,
         spawnTicks: 46,
         allowDoubleBlock: false,
         hazards: [
@@ -292,9 +294,11 @@
       },
       {
         title: "Level 2 (Medium-Hard): Double-Jump Cyber Track",
-        hint: "Tap TWICE in midair to Double-Jump over tall Phishing Towers & collect 6 Data Orbs (💎)!",
+        hint: "Tap TWICE in midair to Double-Jump over tall Phishing Towers & collect 5 Letter Orbs (💎)!",
+        clue: "Clue: Code blocks that repeat instructions over and over (5 letters)",
+        word: "LOOPS",
         speed: 1.72,
-        targetOrbs: 6,
+        targetOrbs: 5,
         spawnTicks: 40,
         allowDoubleBlock: true,
         hazards: [
@@ -304,9 +308,11 @@
       },
       {
         title: "Level 3 (Boss Run): Mainframe Overdrive",
-        hint: "High-speed cyber track! Dodge malware spikes & collect 7 Data Orbs (💎) to earn Star #3!",
+        hint: "High-speed cyber track! Dodge malware spikes & collect 6 Letter Orbs (💎) to crack the final code!",
+        clue: "Clue: Writing step-by-step instructions for a computer to follow (6 letters)",
+        word: "CODING",
         speed: 1.98,
-        targetOrbs: 7,
+        targetOrbs: 6,
         spawnTicks: 35,
         allowDoubleBlock: true,
         hazards: [
@@ -329,10 +335,13 @@
       lives: initialAttempt ? initialAttempt.lives : 3,
       starsEarned: initialAttempt ? initialAttempt.starsEarned : 0,
       showingGuide: !initialAttempt,
+      decoding: false,
       y: 0,
       vy: 0,
       jumpsUsed: 0,
       orbsCollected: 0,
+      scrambledPool: [],
+      decodedInput: [],
       entities: [],
       popups: [],
       tickCount: 0,
@@ -345,14 +354,29 @@
       gameOver: initialAttempt ? initialAttempt.gameOver : false
     };
 
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      if (copy.join("") === arr.join("") && copy.length > 1) {
+        [copy[0], copy[1]] = [copy[1], copy[0]];
+      }
+      return copy;
+    }
+
     function startRunnerLevel(idx) {
       stopRunnerLoop();
       const lvl = RUNNER_LEVELS[idx];
       runner.levelIdx = idx;
+      runner.decoding = false;
       runner.y = 0;
       runner.vy = 0;
       runner.jumpsUsed = 0;
       runner.orbsCollected = 0;
+      runner.scrambledPool = [];
+      runner.decodedInput = [];
       runner.entities = [];
       runner.popups = [];
       runner.tickCount = lvl.spawnTicks - 10;
@@ -387,7 +411,7 @@
 
     function triggerJump(e) {
       if (e) e.preventDefault();
-      if (runner.gameOver || runner.done || runner.showingGuide || runner.levelTransitioning) return;
+      if (runner.gameOver || runner.done || runner.showingGuide || runner.decoding || runner.levelTransitioning) return;
 
       if (runner.jumpsUsed < 2) {
         if (runner.jumpsUsed === 0) {
@@ -428,7 +452,7 @@
     }
 
     function tickRunner() {
-      if (runner.gameOver || runner.done || runner.levelTransitioning) return;
+      if (runner.gameOver || runner.done || runner.decoding || runner.levelTransitioning) return;
 
       const lvl = RUNNER_LEVELS[runner.levelIdx];
       runner.tickCount++;
@@ -489,29 +513,23 @@
               addPopup(18, runner.y + 44, `+1 💎 (${runner.orbsCollected}/${lvl.targetOrbs})`, true);
               runner.statusBanner = {
                 ok: true,
-                text: `💎 Data Orb Secured! (${runner.orbsCollected} of ${lvl.targetOrbs} collected)`
+                text: `💎 Letter Orb Secured! (${runner.orbsCollected} of ${lvl.targetOrbs} collected)`
               };
 
               if (runner.orbsCollected >= lvl.targetOrbs) {
-                runner.levelTransitioning = true;
                 stopRunnerLoop();
-                recordLevelStar(runner.levelIdx + 1);
-
-                if (runner.levelIdx < RUNNER_LEVELS.length - 1) {
-                  playTone("star");
-                  runner.statusBanner = {
-                    ok: true,
-                    text: "⭐ Level Complete! Star Earned! Speeding up to next track..."
-                  };
-                  renderRunnerStage();
-                  setTimeout(() => startRunnerLevel(runner.levelIdx + 1), 1700);
-                } else {
-                  playTone("star");
-                  runner.done = true;
-                  persistAttempt();
-                  submitResultToGoogleForm();
-                  renderRunnerStage();
-                }
+                runner.decoding = true;
+                runner.scrambledPool = shuffleArray(lvl.word.split("")).map((ch, idx) => ({
+                  id: idx,
+                  char: ch,
+                  used: false
+                }));
+                runner.decodedInput = [];
+                runner.statusBanner = {
+                  ok: true,
+                  text: `💠 All ${lvl.targetOrbs} Orbs Collected! Unscramble the secret CS word!`
+                };
+                renderRunnerStage();
                 return;
               }
               continue;
@@ -530,6 +548,75 @@
       }
 
       runner.entities = nextEntities;
+      renderRunnerStage();
+    }
+
+    // ==================== WORD DECODE PHASE HANDLERS ====================
+    function pickPoolLetter(poolIdx) {
+      if (!runner.decoding || runner.levelTransitioning) return;
+      const item = runner.scrambledPool[poolIdx];
+      if (!item || item.used) return;
+
+      playTone("tap");
+      item.used = true;
+      runner.decodedInput.push(item);
+      runner.statusBanner = null;
+
+      const lvl = RUNNER_LEVELS[runner.levelIdx];
+      if (runner.decodedInput.length === lvl.word.length) {
+        const attemptWord = runner.decodedInput.map(x => x.char).join("");
+        if (attemptWord === lvl.word) {
+          runner.levelTransitioning = true;
+          recordLevelStar(runner.levelIdx + 1);
+          if (runner.levelIdx < RUNNER_LEVELS.length - 1) {
+            playTone("star");
+            runner.statusBanner = {
+              ok: true,
+              text: `⭐ Password "${lvl.word}" Cracked! Star Earned! Speeding up to next track...`
+            };
+            renderRunnerStage();
+            setTimeout(() => startRunnerLevel(runner.levelIdx + 1), 1700);
+          } else {
+            playTone("star");
+            runner.decoding = false;
+            runner.done = true;
+            persistAttempt();
+            submitResultToGoogleForm();
+            renderRunnerStage();
+          }
+        } else {
+          runner.lives = Math.max(0, runner.lives - 1);
+          persistAttempt();
+          if (runner.lives <= 0) {
+            playTone("gameover");
+            runner.decoding = false;
+            runner.gameOver = true;
+            persistAttempt();
+            submitResultToGoogleForm();
+            renderRunnerStage();
+          } else {
+            playTone("bonk");
+            runner.scrambledPool.forEach(p => p.used = false);
+            runner.decodedInput = [];
+            runner.statusBanner = {
+              ok: false,
+              text: `❌ "${attemptWord}" is not the password! Read the clue carefully! (-1 ❤️ | ${runner.lives} left)`
+            };
+            renderRunnerStage();
+          }
+        }
+      } else {
+        renderRunnerStage();
+      }
+    }
+
+    function undoDecodeLetter() {
+      if (!runner.decoding || runner.levelTransitioning || runner.decodedInput.length === 0) return;
+      playTone("tap");
+      const last = runner.decodedInput.pop();
+      const target = runner.scrambledPool.find(p => p.id === last.id);
+      if (target) target.used = false;
+      runner.statusBanner = null;
       renderRunnerStage();
     }
 
@@ -579,7 +666,7 @@
             </span>
             <h1 class="text-2xl md:text-3xl font-black text-slate-800">🏃‍♂️ Cyber-Runner: Firewall Jump</h1>
             <p class="text-slate-600 text-sm md:text-base font-medium mt-1">
-              Sprint and leap across <strong>3 High-Speed Cyber Tracks</strong> to collect Data Orbs and earn up to <strong>3 Stars ⭐</strong>!
+              Sprint and leap across <strong>3 High-Speed Cyber Tracks</strong> to collect Data Orbs and unscramble the secret CS passwords for <strong>3 Stars ⭐</strong>!
             </p>
           </div>
 
@@ -590,9 +677,9 @@
               <p class="text-xs font-bold text-slate-600 mt-1">Tap anywhere on the screen (or press <strong>Space / ↑</strong>) to leap—tap a <strong>2nd time in midair</strong> to Double-Jump over tall towers!</p>
             </div>
             <div class="bg-amber-50 border-2 border-amber-400 rounded-2xl p-4">
-              <div class="text-3xl mb-1">💎 ➡️ ⭐</div>
-              <div class="text-sm font-black text-amber-950">2. Grab Glowing Data Orbs</div>
-              <p class="text-xs font-bold text-slate-600 mt-1">Collect the target number of floating <strong>Data Orbs (💎)</strong> on each track to unlock the next level and earn a Star!</p>
+              <div class="text-3xl mb-1">💎 🔐 ⭐</div>
+              <div class="text-sm font-black text-amber-950">2. Grab Orbs &amp; Unscramble</div>
+              <p class="text-xs font-bold text-slate-600 mt-1">Collect all floating <strong>Data Orbs (💎)</strong> on each track, then use the clue to unscramble the secret CS word!</p>
             </div>
             <div class="bg-rose-50 border-2 border-rose-400 rounded-2xl p-4">
               <div class="text-3xl mb-1">🦠 🎣 ❤️</div>
@@ -624,7 +711,7 @@
               </div>
               <div class="text-6xl mb-2">🏃‍♂️</div>
               <h1 class="text-2xl md:text-3xl font-extrabold text-slate-800">${STATION_TITLE}</h1>
-              <p class="text-slate-600 text-sm font-medium mt-1">Jump over cyber viruses &amp; collect Data Orbs to earn up to <strong>3 Stars ⭐</strong> with <strong>3 ❤️ Lives</strong>!</p>
+              <p class="text-slate-600 text-sm font-medium mt-1">Jump over cyber viruses, collect Data Orbs, and crack 3 CS passwords with <strong>3 ❤️ Lives</strong>!</p>
             </div>
 
             <form id="loginForm" class="space-y-4">
@@ -740,6 +827,62 @@
       }
 
       const lvl = RUNNER_LEVELS[runner.levelIdx];
+
+      if (runner.decoding) {
+        const slotsHTML = Array.from({ length: lvl.word.length }).map((_, i) => {
+          const item = runner.decodedInput[i];
+          return `
+            <div class="w-12 h-14 md:w-14 md:h-16 rounded-2xl border-4 flex items-center justify-center text-2xl md:text-3xl font-black ${
+              item ? "bg-amber-300 border-amber-600 text-slate-950" : "bg-slate-100 border-dashed border-slate-300 text-slate-400"
+            }">
+              ${item ? item.char : "_"}
+            </div>`;
+        }).join("");
+
+        const tilesHTML = runner.scrambledPool.map((item, idx) => `
+          <button type="button" tabindex="-1" onclick="pickPoolLetter(${idx})" ${item.used || runner.levelTransitioning ? "disabled" : ""}
+            class="w-14 h-14 md:w-16 md:h-16 rounded-2xl border-b-4 font-black text-2xl md:text-3xl transition active:scale-95 ${
+              item.used
+                ? "bg-slate-200 border-slate-300 text-slate-400 opacity-40"
+                : "bg-emerald-500 hover:bg-emerald-600 border-emerald-700 text-white shadow-md"
+            }">
+            ${item.char}
+          </button>`).join("");
+
+        const decodeBannerHTML = runner.statusBanner
+          ? `<div class="mt-4 p-3 rounded-2xl text-center font-extrabold text-sm ${runner.statusBanner.ok ? "bg-emerald-100 text-emerald-800 border border-emerald-300" : "bg-rose-100 text-rose-800 border border-rose-300"}">${runner.statusBanner.text}</div>`
+          : "";
+
+        app.innerHTML = `
+          ${renderTopBar(true)}
+          <div class="bg-white rounded-3xl shadow-md p-5 md:p-7 border-4 border-amber-400 text-center">
+            <span class="inline-block bg-emerald-100 text-emerald-800 font-extrabold text-xs uppercase px-3 py-1 rounded-full mb-2">
+              🔐 Password Terminal • ${lvl.title}
+            </span>
+            <h2 class="text-xl md:text-2xl font-black text-slate-800 mb-1">Unscramble the Secret CS Word!</h2>
+            <p class="text-sm font-bold text-amber-800 bg-amber-50 border border-amber-300 inline-block px-4 py-1.5 rounded-xl mb-5">
+              ${lvl.clue}
+            </p>
+
+            <div class="flex justify-center gap-2 mb-5">
+              ${slotsHTML}
+            </div>
+
+            <div class="flex flex-wrap justify-center gap-2.5 mb-4">
+              ${tilesHTML}
+            </div>
+
+            <button type="button" tabindex="-1" onclick="undoDecodeLetter()" ${runner.levelTransitioning ? "disabled" : ""}
+              class="text-xs font-extrabold text-rose-600 bg-rose-50 hover:bg-rose-100 px-3 py-1.5 rounded-xl border border-rose-200 disabled:opacity-40">
+              ⬅️ Undo Last Letter
+            </button>
+
+            ${decodeBannerHTML}
+          </div>
+        `;
+        return;
+      }
+
       const pct = Math.min(100, Math.round((runner.orbsCollected / lvl.targetOrbs) * 100));
       const groundBottomPx = 56;
 
@@ -858,6 +1001,21 @@
 
       if (!session || runner.gameOver || runner.done) return;
 
+      if (runner.decoding) {
+        const keyChar = String(e.key || "").toUpperCase();
+        if (keyChar.length === 1 && keyChar >= "A" && keyChar <= "Z") {
+          const matchIdx = runner.scrambledPool.findIndex(p => !p.used && p.char === keyChar);
+          if (matchIdx !== -1) {
+            e.preventDefault();
+            pickPoolLetter(matchIdx);
+          }
+        } else if (e.key === "Backspace" || e.key === "Delete") {
+          e.preventDefault();
+          undoDecodeLetter();
+        }
+        return;
+      }
+
       if (e.code === "Space" || e.key === "ArrowUp" || e.key === "w" || e.key === "W") {
         e.preventDefault();
         triggerJump();
@@ -868,7 +1026,7 @@
       if (!session) {
         renderLoginScreen();
       } else if (runner.gameOver || runner.done) {
-        renderRunnerStage();
+        renderRunnerScreen();
       } else if (runner.showingGuide) {
         renderVisualGuide();
       } else {
@@ -880,8 +1038,3 @@
   </script>
 </body>
 </html>
-```[cite: 4]
-
-### What Was Fixed:
-* **Removed Google Apps Script calls:** Replaced `google.script.run.verifyClassCode` and `google.script.run.saveClassStar` with instant local validation and silent `fetch` POST submission to `GOOGLE_FORM_URL`[cite: 4].
-* **Added `CLASS_DIRECTORY` with individual labels:** Mapped `"5a5a"` → `formLabel: "5A"`, `"5b5b"` → `formLabel: "5B"`, and `"5c5c"` → `formLabel: "5C"`, and updated `submitResultToGoogleForm()` to post `session.formLabel` to `entry.698645312` and `runner.starsEarned` to `entry.463989325`[cite: 4].
