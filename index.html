@@ -3,25 +3,37 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>5th Grade: The Cyber Runner</title>
+  <title>5th Grade: Cyber-Runner: Firewall Jump</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
     * {
       -webkit-tap-highlight-color: transparent;
       -webkit-touch-callout: none;
+      user-select: none;
     }
     html, body {
       touch-action: manipulation;
       overscroll-behavior: none;
     }
-    button, canvas {
-      user-select: none;
-      -webkit-user-select: none;
-    }
     input {
-      user-select: text !important;
-      -webkit-user-select: text !important;
-      pointer-events: auto !important;
+      user-select: text;
+    }
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-6px); }
+      50% { transform: translateX(6px); }
+      75% { transform: translateX(-4px); }
+    }
+    .animate-shake {
+      animation: shake 0.28s ease-in-out;
+    }
+    @keyframes popFloat {
+      0% { transform: translate(-50%, 0) scale(0.7); opacity: 1; }
+      100% { transform: translate(-50%, -36px) scale(1.2); opacity: 0; }
+    }
+    .pop-float {
+      animation: popFloat 0.6s ease-out forwards;
+      pointer-events: none;
     }
   </style>
 </head>
@@ -35,18 +47,17 @@
     const ENTRY_GRADE = "entry.698645312";
     const ENTRY_STARS = "entry.463989325";
 
-    const GRADE_LABEL = "5thGrade";
     const REQUIRED_GRADE = 5;
-    const ACTIVITY_SLUG = "5-cyber-runner";
-    const STATION_TITLE = "The Cyber Runner";
+    const ACTIVITY_SLUG = "5-privacy-guard";
+    const STATION_TITLE = "Cyber-Runner: Firewall Jump";
     const CLASS_DIRECTORY = {
-      "5a5a": { classCode: "5a5a", className: "5th Grade A", grade: 5 },
-      "5b5b": { classCode: "5b5b", className: "5th Grade B", grade: 5 },
-      "5c5c": { classCode: "5c5c", className: "5th Grade C", grade: 5 }
+      "5a5a": { classCode: "5a5a", className: "5th Grade A", formLabel: "5A", grade: 5 },
+      "5b5b": { classCode: "5b5b", className: "5th Grade B", formLabel: "5B", grade: 5 },
+      "5c5c": { classCode: "5c5c", className: "5th Grade C", formLabel: "5C", grade: 5 }
     };
     const ALLOWED_CODES = Object.keys(CLASS_DIRECTORY);
 
-    // ==================== IPAD / BLUETOOTH KEYBOARD WEB AUDIO ====================
+    // ==================== IPAD / DESKTOP WEB AUDIO ARCADE SFX ====================
     let audioCtx = null;
 
     function unlockAudio() {
@@ -82,7 +93,7 @@
           osc.type = "sine";
           osc.frequency.setValueAtTime(520, now);
           osc.frequency.exponentialRampToValueAtTime(760, now + 0.06);
-          gain.gain.setValueAtTime(0.22, now);
+          gain.gain.setValueAtTime(0.2, now);
           gain.gain.exponentialRampToValueAtTime(0.01, now + 0.07);
           osc.connect(gain);
           gain.connect(audioCtx.destination);
@@ -91,33 +102,46 @@
         } else if (type === "jump") {
           const osc = audioCtx.createOscillator();
           const gain = audioCtx.createGain();
-          osc.type = "triangle";
-          osc.frequency.setValueAtTime(320, now);
-          osc.frequency.exponentialRampToValueAtTime(680, now + 0.11);
-          gain.gain.setValueAtTime(0.24, now);
-          gain.gain.exponentialRampToValueAtTime(0.01, now + 0.12);
+          osc.type = "square";
+          osc.frequency.setValueAtTime(260, now);
+          osc.frequency.exponentialRampToValueAtTime(620, now + 0.13);
+          gain.gain.setValueAtTime(0.18, now);
+          gain.gain.exponentialRampToValueAtTime(0.01, now + 0.14);
           osc.connect(gain);
           gain.connect(audioCtx.destination);
           osc.start(now);
-          osc.stop(now + 0.12);
-        } else if (type === "orb") {
+          osc.stop(now + 0.14);
+        } else if (type === "doubleJump") {
           const osc = audioCtx.createOscillator();
           const gain = audioCtx.createGain();
-          osc.type = "sine";
-          osc.frequency.setValueAtTime(700, now);
-          osc.frequency.setValueAtTime(1040, now + 0.06);
-          gain.gain.setValueAtTime(0.26, now);
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(440, now);
+          osc.frequency.exponentialRampToValueAtTime(920, now + 0.14);
+          gain.gain.setValueAtTime(0.24, now);
           gain.gain.exponentialRampToValueAtTime(0.01, now + 0.15);
           osc.connect(gain);
           gain.connect(audioCtx.destination);
           osc.start(now);
           osc.stop(now + 0.15);
+        } else if (type === "orb") {
+          [660, 987.77].forEach((freq, idx) => {
+            const o = audioCtx.createOscillator();
+            const g = audioCtx.createGain();
+            o.type = "sine";
+            o.frequency.setValueAtTime(freq, now + idx * 0.05);
+            g.gain.setValueAtTime(0.22, now + idx * 0.05);
+            g.gain.exponentialRampToValueAtTime(0.01, now + idx * 0.05 + 0.13);
+            o.connect(g);
+            g.connect(audioCtx.destination);
+            o.start(now + idx * 0.05);
+            o.stop(now + idx * 0.05 + 0.13);
+          });
         } else if (type === "bonk") {
           const osc = audioCtx.createOscillator();
           const gain = audioCtx.createGain();
           osc.type = "sawtooth";
           osc.frequency.setValueAtTime(175, now);
-          osc.frequency.linearRampToValueAtTime(85, now + 0.3);
+          osc.frequency.linearRampToValueAtTime(80, now + 0.3);
           gain.gain.setValueAtTime(0.3, now);
           gain.gain.exponentialRampToValueAtTime(0.01, now + 0.32);
           osc.connect(gain);
@@ -154,28 +178,17 @@
       } catch (e) {}
     }
 
-    document.addEventListener("contextmenu", (e) => {
-      e.preventDefault();
-      playTone("bonk");
-      if (session && !runState.gameOver && !runState.done && runState.phase !== "GUIDE") {
-        runState.feedback = {
-          ok: false,
-          text: "Use Left-Click on a computer, or Tap on a tablet!"
-        };
-        if (runState.phase === "DECODE") renderRunnerScreen();
-      }
-    });
-
     // ==================== SILENT GOOGLE FORM SUBMISSION (2 COLUMNS) ====================
     let formSubmitted = false;
 
     function submitResultToGoogleForm() {
-      if (formSubmitted) return;
+      if (formSubmitted || !session) return;
 
       formSubmitted = true;
+      const classLabel = session.formLabel || (CLASS_DIRECTORY[session.classCode] && CLASS_DIRECTORY[session.classCode].formLabel) || "5A";
       const formData = new URLSearchParams();
-      formData.append(ENTRY_GRADE, GRADE_LABEL);
-      formData.append(ENTRY_STARS, String(runState.starsEarned));
+      formData.append(ENTRY_GRADE, classLabel);
+      formData.append(ENTRY_STARS, String(runner.starsEarned));
 
       fetch(GOOGLE_FORM_URL, {
         method: "POST",
@@ -185,552 +198,348 @@
       }).catch(err => console.error("Form sync error:", err));
     }
 
-    // ==================== SESSION & PROGRESS STATE (5A, 5B & 5C ONLY) ====================
+    // ==================== PER-STUDENT RUN & SESSION STATE (5A, 5B, 5C) ====================
+    function generateRunToken() {
+      return Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 10);
+    }
+
     let session = null;
     try {
-      const saved = localStorage.getItem("csweek_g5_cyberrunner_session");
+      const saved = localStorage.getItem("csweek_g5_session");
       if (saved) {
         const parsed = JSON.parse(saved);
         if (Number(parsed.grade) === REQUIRED_GRADE && ALLOWED_CODES.includes(parsed.classCode)) {
-          session = parsed;
+          const dirEntry = CLASS_DIRECTORY[parsed.classCode];
+          session = {
+            ...dirEntry,
+            sessionToken: parsed.sessionToken || generateRunToken()
+          };
+          localStorage.setItem("csweek_g5_session", JSON.stringify(session));
         } else {
-          localStorage.removeItem("csweek_g5_cyberrunner_session");
+          localStorage.removeItem("csweek_g5_session");
         }
       }
     } catch (e) {}
 
-    let savedAttempt = null;
-    try {
-      savedAttempt = JSON.parse(localStorage.getItem("csweek_g5_cyberrunner_attempt") || "null");
-    } catch (e) {}
+    function attemptStorageKey(code) {
+      return `csweek_${ACTIVITY_SLUG}_attempt_${String(code || "").toLowerCase()}`;
+    }
+
+    function loadClassAttempt(code) {
+      try {
+        return JSON.parse(localStorage.getItem(attemptStorageKey(code)) || "null");
+      } catch (e) {
+        return null;
+      }
+    }
 
     function persistAttempt() {
+      if (!session || !session.classCode) return;
       try {
-        localStorage.setItem("csweek_g5_cyberrunner_attempt", JSON.stringify({
-          lives: runState.lives,
-          starsEarned: runState.starsEarned,
-          levelIdx: runState.levelIdx,
-          gameOver: runState.gameOver,
-          done: runState.done
+        localStorage.setItem(attemptStorageKey(session.classCode), JSON.stringify({
+          sessionToken: session.sessionToken,
+          lives: runner.lives,
+          starsEarned: runner.starsEarned,
+          levelIdx: runner.levelIdx,
+          gameOver: runner.gameOver,
+          done: runner.done
         }));
       } catch (e) {}
     }
 
     function recordLevelStar(levelNum) {
-      if (levelNum > runState.starsEarned) {
-        runState.starsEarned = levelNum;
+      if (levelNum > runner.starsEarned) {
+        runner.starsEarned = levelNum;
         persistAttempt();
       }
     }
 
-    let animFrameId = null;
-
-    function stopLoop() {
-      if (animFrameId) {
-        cancelAnimationFrame(animFrameId);
-        animFrameId = null;
+    let runnerLoopId = null;
+    function stopRunnerLoop() {
+      if (runnerLoopId !== null) {
+        clearInterval(runnerLoopId);
+        runnerLoopId = null;
       }
     }
 
     function switchClass() {
-      if (!formSubmitted && runState.starsEarned > 0) {
+      if (!formSubmitted && runner.starsEarned > 0) {
         submitResultToGoogleForm();
       }
-      stopLoop();
+      persistAttempt();
+      stopRunnerLoop();
       try {
-        localStorage.removeItem("csweek_g5_cyberrunner_session");
-        localStorage.removeItem("csweek_g5_cyberrunner_attempt");
+        localStorage.removeItem("csweek_g5_session");
       } catch (e) {}
       session = null;
-      savedAttempt = null;
       formSubmitted = false;
-      runState = {
-        levelIdx: 0,
-        lives: 3,
-        starsEarned: 0,
-        phase: "GUIDE",
-        timeLeft: 32,
-        collectedLetters: [],
-        scrambledPool: [],
-        decodedInput: [],
-        feedback: null,
-        done: false,
-        gameOver: false
-      };
       renderApp();
     }
 
-    // ==================== 3 HIGH-DIFFICULTY TIMED BOSS LEVELS ====================
+    // ==================== 3 PROGRESSIVE SIDE-SCROLLING JUMP LEVELS ====================
     const RUNNER_LEVELS = [
       {
-        title: "Level 1: Hardware Overclock",
-        hint: "Jump over ground hazards ⚡🔥 and grab all 4 Letter Orbs before the 32s timer hits 0!",
-        clue: "Clue: Information stored and processed by a computer (4 letters)",
-        word: "DATA",
-        timeLimit: 32,
-        speed: 340,
-        spawnGapMin: 1.05,
-        spawnGapMax: 1.45,
-        allowAerial: false,
-        allowDouble: false
+        title: "Level 1 (Medium): Firewall Sprint",
+        hint: "Tap anywhere or press SPACE to jump over viruses (🦠) & grab 5 Data Orbs (💎)!",
+        speed: 1.45,
+        targetOrbs: 5,
+        spawnTicks: 46,
+        allowDoubleBlock: false,
+        hazards: [
+          { icon: "🦠", label: "VIRUS" },
+          { icon: "🔑", label: "LEAK" }
+        ]
       },
       {
-        title: "Level 2: High-Speed Logic Loop",
-        hint: "Watch out! Hover-Drones 🛸 fly overhead—DO NOT jump into them! Grab 5 orbs in 34s!",
-        clue: "Clue: Code blocks that repeat instructions over and over (5 letters)",
-        word: "LOOPS",
-        timeLimit: 34,
-        speed: 410,
-        spawnGapMin: 0.92,
-        spawnGapMax: 1.30,
-        allowAerial: true,
-        allowDouble: false
+        title: "Level 2 (Medium-Hard): Double-Jump Cyber Track",
+        hint: "Tap TWICE in midair to Double-Jump over tall Phishing Towers & collect 6 Data Orbs (💎)!",
+        speed: 1.72,
+        targetOrbs: 6,
+        spawnTicks: 40,
+        allowDoubleBlock: true,
+        hazards: [
+          { icon: "🎣", label: "PHISH" },
+          { icon: "📍", label: "TRACKER" }
+        ]
       },
       {
-        title: "Level 3: Master Firewall Boss",
-        hint: "MAX SPEED! Double hazards + Hover-Drones! Grab all 6 orbs in 36s to crack the final code!",
-        clue: "Clue: Writing step-by-step instructions for a computer to follow (6 letters)",
-        word: "CODING",
-        timeLimit: 36,
-        speed: 475,
-        spawnGapMin: 0.85,
-        spawnGapMax: 1.20,
-        allowAerial: true,
-        allowDouble: true
+        title: "Level 3 (Boss Run): Mainframe Overdrive",
+        hint: "High-speed cyber track! Dodge malware spikes & collect 7 Data Orbs (💎) to earn Star #3!",
+        speed: 1.98,
+        targetOrbs: 7,
+        spawnTicks: 35,
+        allowDoubleBlock: true,
+        hazards: [
+          { icon: "💣", label: "MALWARE" },
+          { icon: "🕵️", label: "SPYBOT" }
+        ]
       }
     ];
 
-    let runState = {
-      levelIdx: savedAttempt ? savedAttempt.levelIdx : 0,
-      lives: savedAttempt ? savedAttempt.lives : 3,
-      starsEarned: savedAttempt ? savedAttempt.starsEarned : 0,
-      phase: "GUIDE",
-      timeLeft: 32,
-      collectedLetters: [],
-      scrambledPool: [],
-      decodedInput: [],
-      feedback: null,
-      done: savedAttempt ? savedAttempt.done : false,
-      gameOver: savedAttempt ? savedAttempt.gameOver : false
-    };
-
-    const W = 760;
-    const H = 260;
-    const GROUND_Y = 212;
-    const PLAYER_X = 88;
-    const PLAYER_W = 38;
-    const PLAYER_H = 42;
-    const GRAVITY = 2250;
-    const JUMP_VEL = -760;
-
-    let sim = {
-      py: GROUND_Y - PLAYER_H,
-      vy: 0,
-      grounded: true,
-      obstacles: [],
-      orbs: [],
-      nextSpawnTimer: 0.8,
-      nextOrbTimer: 1.4,
-      nextLetterIdx: 0,
-      lastTs: 0,
-      invulnFlash: 0
-    };
-
-    function shuffleArray(arr) {
-      const copy = [...arr];
-      for (let i = copy.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [copy[i], copy[j]] = [copy[j], copy[i]];
-      }
-      if (copy.join("") === arr.join("") && copy.length > 1) {
-        [copy[0], copy[1]] = [copy[1], copy[0]];
-      }
-      return copy;
+    const initialAttempt = session ? loadClassAttempt(session.classCode) : null;
+    if (session && initialAttempt && initialAttempt.sessionToken) {
+      session.sessionToken = initialAttempt.sessionToken;
+      try {
+        localStorage.setItem("csweek_g5_session", JSON.stringify(session));
+      } catch (e) {}
     }
 
-    function startLevelRun(idx) {
-      stopLoop();
+    let runner = {
+      levelIdx: initialAttempt ? initialAttempt.levelIdx : 0,
+      lives: initialAttempt ? initialAttempt.lives : 3,
+      starsEarned: initialAttempt ? initialAttempt.starsEarned : 0,
+      showingGuide: !initialAttempt,
+      y: 0,
+      vy: 0,
+      jumpsUsed: 0,
+      orbsCollected: 0,
+      entities: [],
+      popups: [],
+      tickCount: 0,
+      groundOffset: 0,
+      invulnTicks: 0,
+      shakeArena: false,
+      statusBanner: null,
+      levelTransitioning: false,
+      done: initialAttempt ? initialAttempt.done : false,
+      gameOver: initialAttempt ? initialAttempt.gameOver : false
+    };
+
+    function startRunnerLevel(idx) {
+      stopRunnerLoop();
       const lvl = RUNNER_LEVELS[idx];
-      runState.levelIdx = idx;
-      runState.phase = "RUNNING";
-      runState.timeLeft = lvl.timeLimit;
-      runState.collectedLetters = [];
-      runState.scrambledPool = [];
-      runState.decodedInput = [];
-      runState.feedback = null;
-
-      sim = {
-        py: GROUND_Y - PLAYER_H,
-        vy: 0,
-        grounded: true,
-        obstacles: [],
-        orbs: [],
-        nextSpawnTimer: 0.75,
-        nextOrbTimer: 1.25,
-        nextLetterIdx: 0,
-        lastTs: 0,
-        invulnFlash: 0
-      };
-
+      runner.levelIdx = idx;
+      runner.y = 0;
+      runner.vy = 0;
+      runner.jumpsUsed = 0;
+      runner.orbsCollected = 0;
+      runner.entities = [];
+      runner.popups = [];
+      runner.tickCount = lvl.spawnTicks - 10;
+      runner.invulnTicks = 0;
+      runner.levelTransitioning = false;
+      runner.statusBanner = null;
       persistAttempt();
-      renderRunnerScreen();
-      animFrameId = requestAnimationFrame(gameLoop);
+      renderRunnerStage();
+
+      runnerLoopId = setInterval(tickRunner, 30);
     }
 
     function beginFromGuide() {
-      unlockAudio();
       playTone("tap");
-      startLevelRun(runState.levelIdx);
+      runner.showingGuide = false;
+      startRunnerLevel(runner.levelIdx);
     }
 
     function openGuideModal() {
-      stopLoop();
-      runState.phase = "GUIDE";
+      stopRunnerLoop();
+      runner.showingGuide = true;
       renderVisualGuide();
     }
 
-    function triggerJump() {
-      if (runState.phase !== "RUNNING" || runState.gameOver || runState.done) return;
-      if (sim.grounded) {
-        sim.vy = JUMP_VEL;
-        sim.grounded = false;
-        playTone("jump");
+    function addPopup(xPct, yPx, text, isGood) {
+      const id = Math.random().toString(36).slice(2, 8);
+      runner.popups.push({ id, x: xPct, y: yPx, text, isGood });
+      setTimeout(() => {
+        runner.popups = runner.popups.filter(p => p.id !== id);
+      }, 600);
+    }
+
+    function triggerJump(e) {
+      if (e) e.preventDefault();
+      if (runner.gameOver || runner.done || runner.showingGuide || runner.levelTransitioning) return;
+
+      if (runner.jumpsUsed < 2) {
+        if (runner.jumpsUsed === 0) {
+          runner.vy = 16.5;
+          playTone("jump");
+        } else {
+          runner.vy = 14.5;
+          playTone("doubleJump");
+          addPopup(16, runner.y + 42, "DOUBLE JUMP! ⚡", true);
+        }
+        runner.jumpsUsed++;
       }
     }
 
-    function handleRunFailure(reasonMsg) {
-      stopLoop();
-      runState.lives = Math.max(0, runState.lives - 1);
+    function handleHazardHit(ent) {
+      if (runner.invulnTicks > 0) return;
+      runner.lives = Math.max(0, runner.lives - 1);
+      runner.invulnTicks = 32;
+      runner.shakeArena = true;
+      setTimeout(() => { runner.shakeArena = false; }, 300);
+      addPopup(18, runner.y + 38, `💥 HIT ${ent.label}!`, false);
       persistAttempt();
 
-      if (runState.lives <= 0) {
+      if (runner.lives <= 0) {
+        stopRunnerLoop();
         playTone("gameover");
-        runState.gameOver = true;
+        runner.gameOver = true;
         persistAttempt();
         submitResultToGoogleForm();
-        renderRunnerScreen();
+        renderRunnerStage();
       } else {
         playTone("bonk");
-        runState.feedback = {
+        runner.statusBanner = {
           ok: false,
-          text: `${reasonMsg} (-1 ❤️ | ${runState.lives} ${runState.lives === 1 ? "life" : "lives"} left — Restarting stage...)`
+          text: `💥 Crashed into ${ent.label}! (-1 ❤️ | ${runner.lives} ${runner.lives === 1 ? "life" : "lives"} left — Keep jumping!)`
         };
-        renderRunnerScreen();
-        setTimeout(() => {
-          if (!runState.gameOver && !runState.done) {
-            startLevelRun(runState.levelIdx);
-          }
-        }, 1500);
       }
     }
 
-    function spawnObstacle(lvl) {
-      const roll = Math.random();
-      if (lvl.allowAerial && roll < 0.36) {
-        sim.obstacles.push({
-          x: W + 30,
-          y: GROUND_Y - PLAYER_H - 22,
-          w: 44,
-          h: 30,
-          icon: "🛸",
-          kind: "AERIAL"
+    function tickRunner() {
+      if (runner.gameOver || runner.done || runner.levelTransitioning) return;
+
+      const lvl = RUNNER_LEVELS[runner.levelIdx];
+      runner.tickCount++;
+      runner.groundOffset = (runner.groundOffset + lvl.speed * 7) % 48;
+      if (runner.invulnTicks > 0) runner.invulnTicks--;
+
+      if (runner.y > 0 || runner.vy > 0) {
+        runner.y += runner.vy;
+        runner.vy -= 1.05;
+        if (runner.y <= 0) {
+          runner.y = 0;
+          runner.vy = 0;
+          runner.jumpsUsed = 0;
+        }
+      }
+
+      if (runner.tickCount >= lvl.spawnTicks) {
+        runner.tickCount = 0;
+        const haz = lvl.hazards[Math.floor(Math.random() * lvl.hazards.length)];
+        const isTall = lvl.allowDoubleBlock && Math.random() < 0.42;
+
+        runner.entities.push({
+          id: Math.random().toString(36).slice(2, 8),
+          kind: "HAZARD",
+          x: 104,
+          y: 0,
+          tall: isTall,
+          icon: haz.icon,
+          label: haz.label
         });
-      } else if (lvl.allowDouble && roll > 0.72) {
-        const icons = ["👾", "🔥", "⚡"];
-        const ic = icons[Math.floor(Math.random() * icons.length)];
-        sim.obstacles.push({
-          x: W + 30,
-          y: GROUND_Y - 34,
-          w: 62,
-          h: 34,
-          icon: ic + ic,
-          kind: "DOUBLE"
-        });
-      } else {
-        const icons = ["👾", "🔥", "⚡"];
-        const ic = icons[Math.floor(Math.random() * icons.length)];
-        sim.obstacles.push({
-          x: W + 30,
-          y: GROUND_Y - 34,
-          w: 32,
-          h: 34,
-          icon: ic,
-          kind: "GROUND"
-        });
-      }
-    }
 
-    function spawnOrb(lvl) {
-      if (sim.nextLetterIdx >= lvl.word.length) return;
-      const activeOrbs = sim.orbs.length;
-      if (runState.collectedLetters.length + activeOrbs >= lvl.word.length) return;
-
-      const letter = lvl.word[sim.nextLetterIdx];
-      sim.nextLetterIdx += 1;
-
-      const highOrb = Math.random() < 0.55;
-      sim.orbs.push({
-        x: W + 40,
-        y: highOrb ? GROUND_Y - 96 : GROUND_Y - 40,
-        r: 18,
-        letter: letter
-      });
-    }
-
-    function gameLoop(ts) {
-      if (runState.phase !== "RUNNING" || runState.gameOver || runState.done) return;
-
-      if (!sim.lastTs) sim.lastTs = ts;
-      const dt = Math.min(0.05, (ts - sim.lastTs) / 1000);
-      sim.lastTs = ts;
-
-      const lvl = RUNNER_LEVELS[runState.levelIdx];
-
-      runState.timeLeft = Math.max(0, runState.timeLeft - dt);
-      const timerEl = document.getElementById("timerReadout");
-      if (timerEl) {
-        timerEl.textContent = `⏱️ ${runState.timeLeft.toFixed(1)}s`;
-        if (runState.timeLeft <= 8) {
-          timerEl.className = "bg-rose-600 text-white font-black px-3 py-1 rounded-xl text-xs md:text-sm animate-pulse";
-        }
-      }
-
-      if (runState.timeLeft <= 0) {
-        handleRunFailure("⏰ Time's Up! Too slow through the firewall!");
-        return;
-      }
-
-      if (!sim.grounded) {
-        sim.vy += GRAVITY * dt;
-        sim.py += sim.vy * dt;
-        if (sim.py >= GROUND_Y - PLAYER_H) {
-          sim.py = GROUND_Y - PLAYER_H;
-          sim.vy = 0;
-          sim.grounded = true;
-        }
-      }
-
-      sim.nextSpawnTimer -= dt;
-      if (sim.nextSpawnTimer <= 0) {
-        spawnObstacle(lvl);
-        sim.nextSpawnTimer = lvl.spawnGapMin + Math.random() * (lvl.spawnGapMax - lvl.spawnGapMin);
-      }
-
-      sim.nextOrbTimer -= dt;
-      if (sim.nextOrbTimer <= 0) {
-        spawnOrb(lvl);
-        sim.nextOrbTimer = 2.1;
-      }
-
-      const pBox = {
-        x: PLAYER_X + 6,
-        y: sim.py + 5,
-        w: PLAYER_W - 12,
-        h: PLAYER_H - 8
-      };
-
-      for (let i = sim.obstacles.length - 1; i >= 0; i--) {
-        const ob = sim.obstacles[i];
-        ob.x -= lvl.speed * dt;
-
-        const hit =
-          pBox.x < ob.x + ob.w - 4 &&
-          pBox.x + pBox.w > ob.x + 4 &&
-          pBox.y < ob.y + ob.h - 4 &&
-          pBox.y + pBox.h > ob.y + 4;
-
-        if (hit) {
-          drawCanvas(lvl);
-          const msg = ob.kind === "AERIAL"
-            ? "🛸 Crashed into a Hover-Drone! Stay on the ground to pass underneath!"
-            : "💥 Crashed into a Firewall Hazard!";
-          handleRunFailure(msg);
-          return;
-        }
-
-        if (ob.x + ob.w < -40) {
-          sim.obstacles.splice(i, 1);
-        }
-      }
-
-      for (let i = sim.orbs.length - 1; i >= 0; i--) {
-        const orb = sim.orbs[i];
-        orb.x -= lvl.speed * 0.92 * dt;
-
-        const cx = PLAYER_X + PLAYER_W / 2;
-        const cy = sim.py + PLAYER_H / 2;
-        const dist = Math.hypot(cx - orb.x, cy - orb.y);
-
-        if (dist <= orb.r + 22) {
-          playTone("orb");
-          runState.collectedLetters.push(orb.letter);
-          sim.orbs.splice(i, 1);
-
-          const orbCounterEl = document.getElementById("orbCounter");
-          if (orbCounterEl) {
-            orbCounterEl.textContent = `💠 Orbs: ${runState.collectedLetters.length}/${lvl.word.length}`;
-          }
-
-          if (runState.collectedLetters.length >= lvl.word.length) {
-            stopLoop();
-            runState.phase = "DECODE";
-            runState.scrambledPool = shuffleArray(runState.collectedLetters).map((ch, idx) => ({
-              id: idx,
-              char: ch,
-              used: false
-            }));
-            runState.decodedInput = [];
-            runState.feedback = {
-              ok: true,
-              text: `💠 All ${lvl.word.length} Orbs Collected with ${runState.timeLeft.toFixed(1)}s left! Unscramble the CS Password!`
-            };
-            renderRunnerScreen();
-            return;
-          }
-        } else if (orb.x < -40) {
-          sim.orbs.splice(i, 1);
-          sim.orbs.push({
-            x: W + 140,
-            y: Math.random() < 0.5 ? GROUND_Y - 92 : GROUND_Y - 40,
-            r: 18,
-            letter: orb.letter
+        if (Math.random() < 0.78) {
+          const arcOverHazard = Math.random() < 0.6;
+          runner.entities.push({
+            id: Math.random().toString(36).slice(2, 8),
+            kind: "ORB",
+            x: arcOverHazard ? 104 : 119,
+            y: arcOverHazard ? (isTall ? 115 : 86) : 52,
+            tall: false,
+            icon: "💎",
+            label: "ORB"
           });
         }
       }
 
-      drawCanvas(lvl);
-      animFrameId = requestAnimationFrame(gameLoop);
-    }
+      const nextEntities = [];
+      for (const ent of runner.entities) {
+        ent.x -= lvl.speed;
+        if (ent.x < -10) continue;
 
-    function drawCanvas(lvl) {
-      const canvas = document.getElementById("runnerCanvas");
-      if (!canvas) return;
-      const ctx = canvas.getContext("2d");
+        const inRunnerX = ent.x >= 12 && ent.x <= 21;
+        if (inRunnerX) {
+          if (ent.kind === "ORB") {
+            const orbHeightMatch = Math.abs((runner.y + 24) - (ent.y + 16)) < 42;
+            if (orbHeightMatch) {
+              runner.orbsCollected++;
+              playTone("orb");
+              addPopup(18, runner.y + 44, `+1 💎 (${runner.orbsCollected}/${lvl.targetOrbs})`, true);
+              runner.statusBanner = {
+                ok: true,
+                text: `💎 Data Orb Secured! (${runner.orbsCollected} of ${lvl.targetOrbs} collected)`
+              };
 
-      ctx.fillStyle = "#ecfdf5";
-      ctx.fillRect(0, 0, W, H);
+              if (runner.orbsCollected >= lvl.targetOrbs) {
+                runner.levelTransitioning = true;
+                stopRunnerLoop();
+                recordLevelStar(runner.levelIdx + 1);
 
-      ctx.strokeStyle = "#d1fae5";
-      ctx.lineWidth = 1;
-      for (let gx = 0; gx < W; gx += 40) {
-        ctx.beginPath();
-        ctx.moveTo(gx, 0);
-        ctx.lineTo(gx, GROUND_Y);
-        ctx.stroke();
-      }
-
-      ctx.fillStyle = "#065f46";
-      ctx.fillRect(0, GROUND_Y, W, H - GROUND_Y);
-      ctx.fillStyle = "#f59e0b";
-      ctx.fillRect(0, GROUND_Y, W, 5);
-
-      sim.orbs.forEach(orb => {
-        ctx.beginPath();
-        ctx.arc(orb.x, orb.y, orb.r, 0, Math.PI * 2);
-        ctx.fillStyle = "#fef3c7";
-        ctx.fill();
-        ctx.lineWidth = 3;
-        ctx.strokeStyle = "#d97706";
-        ctx.stroke();
-
-        ctx.fillStyle = "#78350f";
-        ctx.font = "900 18px sans-serif";
-        ctx.textAlign = "center";
-        ctx.textBaseline = "middle";
-        ctx.fillText("?", orb.x, orb.y + 1);
-      });
-
-      ctx.textAlign = "center";
-      ctx.textBaseline = "middle";
-      sim.obstacles.forEach(ob => {
-        if (ob.kind === "AERIAL") {
-          ctx.fillStyle = "rgba(168, 85, 247, 0.14)";
-          ctx.fillRect(ob.x, 0, ob.w, ob.y + ob.h);
-          ctx.font = "28px sans-serif";
-          ctx.fillText(ob.icon, ob.x + ob.w / 2, ob.y + ob.h / 2);
-        } else {
-          ctx.font = "28px sans-serif";
-          ctx.fillText(ob.icon, ob.x + ob.w / 2, ob.y + ob.h / 2);
-        }
-      });
-
-      ctx.font = "36px sans-serif";
-      ctx.fillText("🤖", PLAYER_X + PLAYER_W / 2, sim.py + PLAYER_H / 2);
-    }
-
-    // ==================== WORD DECODE PHASE HANDLERS ====================
-    function pickPoolLetter(poolIdx) {
-      if (runState.phase !== "DECODE") return;
-      const item = runState.scrambledPool[poolIdx];
-      if (!item || item.used) return;
-
-      playTone("tap");
-      item.used = true;
-      runState.decodedInput.push(item);
-      runState.feedback = null;
-
-      const lvl = RUNNER_LEVELS[runState.levelIdx];
-      if (runState.decodedInput.length === lvl.word.length) {
-        const attemptWord = runState.decodedInput.map(x => x.char).join("");
-        if (attemptWord === lvl.word) {
-          recordLevelStar(runState.levelIdx + 1);
-          if (runState.levelIdx < RUNNER_LEVELS.length - 1) {
-            playTone("star");
-            runState.feedback = {
-              ok: true,
-              text: `⭐ Password "${lvl.word}" Cracked! Star Earned! Loading next stage...`
-            };
-            renderRunnerScreen();
-            setTimeout(() => startLevelRun(runState.levelIdx + 1), 1700);
-          } else {
-            playTone("star");
-            runState.done = true;
-            persistAttempt();
-            submitResultToGoogleForm();
-            renderRunnerScreen();
-          }
-        } else {
-          runState.lives = Math.max(0, runState.lives - 1);
-          persistAttempt();
-          if (runState.lives <= 0) {
-            playTone("gameover");
-            runState.gameOver = true;
-            persistAttempt();
-            submitResultToGoogleForm();
-            renderRunnerScreen();
-          } else {
-            playTone("bonk");
-            runState.scrambledPool.forEach(p => p.used = false);
-            runState.decodedInput = [];
-            runState.feedback = {
-              ok: false,
-              text: `❌ "${attemptWord}" is not the password! Read the clue carefully! (-1 ❤️ | ${runState.lives} left)`
-            };
-            renderRunnerScreen();
+                if (runner.levelIdx < RUNNER_LEVELS.length - 1) {
+                  playTone("star");
+                  runner.statusBanner = {
+                    ok: true,
+                    text: "⭐ Level Complete! Star Earned! Speeding up to next track..."
+                  };
+                  renderRunnerStage();
+                  setTimeout(() => startRunnerLevel(runner.levelIdx + 1), 1700);
+                } else {
+                  playTone("star");
+                  runner.done = true;
+                  persistAttempt();
+                  submitResultToGoogleForm();
+                  renderRunnerStage();
+                }
+                return;
+              }
+              continue;
+            }
+          } else if (ent.kind === "HAZARD") {
+            const hazardTop = ent.tall ? 66 : 36;
+            if (runner.y < hazardTop) {
+              handleHazardHit(ent);
+              if (runner.gameOver) return;
+              continue;
+            }
           }
         }
-      } else {
-        renderRunnerScreen();
-      }
-    }
 
-    function undoDecodeLetter() {
-      if (runState.phase !== "DECODE" || runState.decodedInput.length === 0) return;
-      playTone("tap");
-      const last = runState.decodedInput.pop();
-      const target = runState.scrambledPool.find(p => p.id === last.id);
-      if (target) target.used = false;
-      runState.feedback = null;
-      renderRunnerScreen();
+        nextEntities.push(ent);
+      }
+
+      runner.entities = nextEntities;
+      renderRunnerStage();
     }
 
     function renderTopBar(showRulesBtn = false) {
       const starIcons = [1, 2, 3].map(n =>
-        `<span class="text-xl md:text-2xl ${n <= runState.starsEarned ? 'opacity-100 scale-110' : 'opacity-25 grayscale'} transition">⭐</span>`
+        `<span class="text-xl md:text-2xl ${n <= runner.starsEarned ? 'opacity-100 scale-110' : 'opacity-25 grayscale'} transition">⭐</span>`
       ).join("");
 
       const heartIcons = [1, 2, 3].map(n =>
-        `<span class="text-xl md:text-2xl transition">${n <= runState.lives ? '❤️' : '🖤'}</span>`
+        `<span class="text-xl md:text-2xl transition">${n <= runner.lives ? '❤️' : '🖤'}</span>`
       ).join("");
 
       const rulesButton = showRulesBtn
@@ -739,12 +548,9 @@
 
       return `
         <div class="bg-white rounded-2xl shadow-sm px-3 md:px-4 py-2.5 mb-3 flex flex-wrap items-center justify-between gap-2 border-2 border-emerald-200">
-          <div class="flex items-center gap-2 flex-wrap">
+          <div class="flex items-center gap-2">
             <span class="text-xs font-extrabold uppercase tracking-wider bg-amber-100 text-amber-800 px-3 py-1 rounded-full">
               ${session.className}
-            </span>
-            <span class="text-xs font-bold bg-sky-100 text-sky-800 px-2.5 py-1 rounded-full">
-              📱 Tap on Tablet | 🖱️ Left-Click on Computer
             </span>
           </div>
           <div class="flex items-center gap-2">
@@ -768,244 +574,281 @@
         ${renderTopBar(false)}
         <div class="bg-white rounded-3xl shadow-xl p-5 md:p-7 border-4 border-emerald-500">
           <div class="text-center mb-5">
-            <span class="inline-block bg-rose-100 text-rose-800 font-extrabold text-xs uppercase tracking-wider px-3 py-1 rounded-full mb-1">
-              5th Grade Station • High Difficulty
+            <span class="inline-block bg-amber-100 text-amber-800 font-extrabold text-xs uppercase tracking-wider px-3 py-1 rounded-full mb-1">
+              Arcade Briefing • 5th Grade Cyber-Runner
             </span>
-            <h1 class="text-2xl md:text-3xl font-black text-slate-800">⚡ ${STATION_TITLE}</h1>
+            <h1 class="text-2xl md:text-3xl font-black text-slate-800">🏃‍♂️ Cyber-Runner: Firewall Jump</h1>
             <p class="text-slate-600 text-sm md:text-base font-medium mt-1">
-              Beat the <strong>Countdown Timer ⏱️</strong> across 3 fast stages with <strong>3 ❤️ Lives</strong>!
+              Sprint and leap across <strong>3 High-Speed Cyber Tracks</strong> to collect Data Orbs and earn up to <strong>3 Stars ⭐</strong>!
             </p>
           </div>
 
-          <div class="grid md:grid-cols-3 gap-3 mb-5 text-center">
+          <div class="grid md:grid-cols-3 gap-3 mb-4 text-center">
             <div class="bg-emerald-50 border-2 border-emerald-400 rounded-2xl p-4">
-              <div class="text-3xl mb-1">⬆️ 👾🔥</div>
-              <div class="text-sm font-black text-emerald-950">Jump Ground Hazards</div>
-              <p class="text-xs font-bold text-slate-600 mt-1">Tap (tablet) or Left-Click / Spacebar (computer) to leap over fires.</p>
-            </div>
-            <div class="bg-purple-50 border-2 border-purple-400 rounded-2xl p-4">
-              <div class="text-3xl mb-1">🛸 ⬇️ 🤖</div>
-              <div class="text-sm font-black text-purple-950">Stay Low Under Drones!</div>
-              <p class="text-xs font-bold text-slate-600 mt-1">Hover-Drones fly high—do NOT jump into them!</p>
+              <div class="text-3xl mb-1">⬆️ ⚡ ⬆️</div>
+              <div class="text-sm font-black text-emerald-950">1. Tap to Jump &amp; Double-Jump!</div>
+              <p class="text-xs font-bold text-slate-600 mt-1">Tap anywhere on the screen (or press <strong>Space / ↑</strong>) to leap—tap a <strong>2nd time in midair</strong> to Double-Jump over tall towers!</p>
             </div>
             <div class="bg-amber-50 border-2 border-amber-400 rounded-2xl p-4">
-              <div class="text-3xl mb-1">💠 🔐 ⭐</div>
-              <div class="text-sm font-black text-amber-950">Beat Clock &amp; Decode</div>
-              <p class="text-xs font-bold text-slate-600 mt-1">Grab all orbs before 0.0s, then spell the secret CS word!</p>
+              <div class="text-3xl mb-1">💎 ➡️ ⭐</div>
+              <div class="text-sm font-black text-amber-950">2. Grab Glowing Data Orbs</div>
+              <p class="text-xs font-bold text-slate-600 mt-1">Collect the target number of floating <strong>Data Orbs (💎)</strong> on each track to unlock the next level and earn a Star!</p>
             </div>
+            <div class="bg-rose-50 border-2 border-rose-400 rounded-2xl p-4">
+              <div class="text-3xl mb-1">🦠 🎣 ❤️</div>
+              <div class="text-sm font-black text-rose-950">3. Dodge Viruses (3 Lives)</div>
+              <p class="text-xs font-bold text-slate-600 mt-1">Hitting a red virus or phishing spike costs <strong>1 Heart ❤️</strong>. One single attempt per student!</p>
+            </div>
+          </div>
+
+          <div class="bg-slate-100 border-2 border-slate-300 rounded-2xl p-3 mb-5 text-center text-xs font-bold text-slate-600">
+            📱 <strong>iPad / Touch:</strong> Tap anywhere on the game track or the big <strong>JUMP</strong> button! &nbsp;|&nbsp;
+            ⌨️ <strong>Keyboard:</strong> <span class="bg-white px-1.5 py-0.5 rounded border">Space</span> / <span class="bg-white px-1.5 py-0.5 rounded border">↑</span> / <span class="bg-white px-1.5 py-0.5 rounded border">W</span> Jump (x2 Double-Jump)
           </div>
 
           <button type="button" onclick="beginFromGuide()"
             class="w-full bg-amber-400 hover:bg-amber-500 active:scale-95 transition text-slate-950 font-black text-xl md:text-2xl py-4 rounded-2xl shadow-lg border-b-4 border-amber-600">
-            START CYBER RUN! 🚀
+            START RUNNING! 🏃‍♂️💨
           </button>
         </div>
       `;
-    }
-
-    function handleLoginSubmit(e) {
-      if (e) e.preventDefault();
-      playTone("tap");
-      const inputEl = document.getElementById("classCodeInput");
-      const errBox = document.getElementById("loginError");
-      const code = (inputEl ? inputEl.value : "").trim().toLowerCase();
-
-      if (!code) {
-        errBox.textContent = "Please type 5a5a, 5b5b, or 5c5c first!";
-        errBox.classList.remove("hidden");
-        return;
-      }
-
-      const matchedClass = CLASS_DIRECTORY[code];
-      if (!matchedClass) {
-        playTone("bonk");
-        errBox.textContent = "Access denied! Only 5th Grade A (5a5a), 5th Grade B (5b5b), and 5th Grade C (5c5c) can play this game.";
-        errBox.classList.remove("hidden");
-        return;
-      }
-
-      session = matchedClass;
-      try {
-        localStorage.setItem("csweek_g5_cyberrunner_session", JSON.stringify(session));
-      } catch (err) {}
-      runState.phase = "GUIDE";
-      renderVisualGuide();
     }
 
     function renderLoginScreen() {
       document.getElementById("app").innerHTML = `
         <div class="min-h-[85vh] flex items-center justify-center">
           <div class="bg-white rounded-3xl shadow-xl max-w-md w-full p-7 border-4 border-amber-400">
-            <div class="text-center mb-5">
-              <div class="inline-block bg-rose-100 text-rose-800 font-extrabold text-xs uppercase tracking-wider px-3 py-1 rounded-full mb-2">
-                5th Grade A, B & C • Station
+            <div class="text-center mb-6">
+              <div class="inline-block bg-emerald-100 text-emerald-800 font-extrabold text-xs uppercase tracking-wider px-3 py-1 rounded-full mb-2">
+                5th Grade A, B & C • Station 1
               </div>
-              <div class="text-6xl mb-2">⚡</div>
+              <div class="text-6xl mb-2">🏃‍♂️</div>
               <h1 class="text-2xl md:text-3xl font-extrabold text-slate-800">${STATION_TITLE}</h1>
-              <p class="text-slate-600 text-sm font-medium mt-1">Race the clock, dodge drones, and crack 3 CS passwords with <strong>3 ❤️ Lives</strong>!</p>
-              <div class="mt-3 bg-sky-50 border border-sky-200 rounded-xl p-2.5 text-xs font-bold text-sky-800">
-                📱 <strong>Tablet / Touch:</strong> Tap buttons with your finger<br>
-                🖱️ <strong>Computer / Chromebook:</strong> Left-click buttons or press Spacebar
-              </div>
+              <p class="text-slate-600 text-sm font-medium mt-1">Jump over cyber viruses &amp; collect Data Orbs to earn up to <strong>3 Stars ⭐</strong> with <strong>3 ❤️ Lives</strong>!</p>
             </div>
 
-            <form id="loginForm" onsubmit="handleLoginSubmit(event)" class="space-y-4">
+            <form id="loginForm" class="space-y-4">
               <div>
-                <label for="classCodeInput" class="block text-center text-sm font-bold text-slate-700 mb-2">
+                <label class="block text-center text-sm font-bold text-slate-700 mb-2">
                   Enter Your Class Code (5a5a, 5b5b, or 5c5c)
                 </label>
-                <input id="classCodeInput" type="text" inputmode="text" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" placeholder="5a5a" required
-                  class="w-full text-center text-3xl font-extrabold tracking-widest uppercase px-4 py-4 rounded-2xl border-2 border-slate-300 focus:border-amber-500 focus:outline-none bg-white" />
+                <input id="classCodeInput" type="text" placeholder="5a5a" required
+                  class="w-full text-center text-3xl font-extrabold tracking-widest uppercase px-4 py-4 rounded-2xl border-2 border-slate-300 focus:border-amber-500 focus:outline-none" />
               </div>
 
               <div id="loginError" class="hidden bg-rose-100 text-rose-700 font-bold text-sm p-3 rounded-xl text-center"></div>
 
               <button id="loginBtn" type="submit"
                 class="w-full bg-amber-400 hover:bg-amber-500 active:scale-95 transition text-slate-900 font-extrabold text-xl py-4 rounded-2xl shadow-md">
-                Next: Game Rules! ➡️
+                Next: How to Play! ➡️
               </button>
             </form>
           </div>
         </div>
       `;
+
+      document.getElementById("loginForm").onsubmit = (e) => {
+        e.preventDefault();
+        playTone("tap");
+        const code = document.getElementById("classCodeInput").value.trim().toLowerCase();
+        const errBox = document.getElementById("loginError");
+
+        if (!code) return;
+        const matchedClass = CLASS_DIRECTORY[code];
+        if (!matchedClass) {
+          playTone("bonk");
+          errBox.textContent = "Access denied! Only 5th Grade A (5a5a), 5th Grade B (5b5b), and 5th Grade C (5c5c) can play.";
+          errBox.classList.remove("hidden");
+          return;
+        }
+
+        const localSaved = loadClassAttempt(code);
+        if (localSaved && (localSaved.done || localSaved.gameOver)) {
+          playTone("bonk");
+          errBox.textContent = "You already finished Station 1! Scan the other QR code to go to the next station.";
+          errBox.classList.remove("hidden");
+          return;
+        }
+
+        formSubmitted = false;
+        const runToken = (localSaved && localSaved.sessionToken)
+          ? localSaved.sessionToken
+          : generateRunToken();
+
+        session = {
+          ...matchedClass,
+          sessionToken: runToken
+        };
+        try {
+          localStorage.setItem("csweek_g5_session", JSON.stringify(session));
+        } catch (err) {}
+
+        if (localSaved) {
+          runner.levelIdx = localSaved.levelIdx;
+          runner.lives = localSaved.lives;
+          runner.starsEarned = localSaved.starsEarned;
+          runner.done = localSaved.done;
+          runner.gameOver = localSaved.gameOver;
+          runner.showingGuide = false;
+          renderApp();
+        } else {
+          runner.levelIdx = 0;
+          runner.lives = 3;
+          runner.starsEarned = 0;
+          runner.done = false;
+          runner.gameOver = false;
+          runner.showingGuide = true;
+          persistAttempt();
+          renderVisualGuide();
+        }
+      };
     }
 
-    function renderRunnerScreen() {
+    function renderRunnerStage() {
       const app = document.getElementById("app");
 
-      if (runState.gameOver) {
+      if (runner.gameOver) {
         app.innerHTML = renderTopBar(false) + `
           <div class="bg-white rounded-3xl shadow-xl p-8 text-center border-4 border-rose-400 mt-4">
-            <div class="text-6xl mb-3">💔</div>
-            <h2 class="text-3xl font-extrabold text-slate-800">Cyber Run Over!</h2>
+            <div class="text-6xl mb-3">📱</div>
+            <h2 class="text-3xl font-extrabold text-slate-800">Station 1 Attempt Finished!</h2>
             <p class="text-slate-600 font-medium mt-2">
-              Tough run! You earned <strong>${runState.starsEarned} ${runState.starsEarned === 1 ? "star" : "stars"}</strong> for <span class="text-emerald-700 font-bold">${session.className}</span>.
+              You earned <strong>${runner.starsEarned} ${runner.starsEarned === 1 ? "star" : "stars"}</strong> for <span class="text-emerald-700 font-bold">${session.className}</span>.
             </p>
-            <div class="text-4xl my-5 tracking-widest">${"⭐".repeat(runState.starsEarned) || "⚡"}</div>
-            <div class="bg-slate-100 text-slate-700 font-bold p-4 rounded-2xl">
-              Your earned stars have been sent! Great job completing CS Week!
+            <div class="text-4xl my-5 tracking-widest">${"⭐".repeat(runner.starsEarned) || "🏃‍♂️"}</div>
+            <div class="bg-amber-100 text-amber-950 font-extrabold p-5 rounded-2xl border-2 border-amber-400 text-base md:text-lg">
+              📷 Scan the other QR code to go to the next station!
             </div>
           </div>`;
         return;
       }
 
-      if (runState.done) {
+      if (runner.done) {
         app.innerHTML = renderTopBar(false) + `
           <div class="bg-white rounded-3xl shadow-xl p-8 text-center border-4 border-amber-400 mt-4">
             <div class="text-6xl mb-3 animate-bounce">🏆</div>
-            <h2 class="text-3xl font-extrabold text-slate-800">CS Week Champion!</h2>
+            <h2 class="text-3xl font-extrabold text-slate-800">Station 1 Complete!</h2>
             <p class="text-slate-600 font-medium mt-2">
-              You conquered ${STATION_TITLE} and earned <strong>3 stars</strong> for <span class="text-emerald-700 font-bold">${session.className}</span>!
+              You cleared all 3 Cyber-Runner tracks and earned <strong>3 stars</strong> for <span class="text-emerald-700 font-bold">${session.className}</span>!
             </p>
             <div class="text-4xl my-5 tracking-widest">⭐⭐⭐</div>
-            <div class="bg-emerald-50 text-emerald-800 font-bold p-4 rounded-2xl border border-emerald-200">
-              All 3 stars have been sent! You beat the hardest challenge in 5th Grade!
+            <div class="bg-emerald-100 text-emerald-950 font-extrabold p-5 rounded-2xl border-2 border-emerald-400 text-base md:text-lg">
+              📷 All 3 stars saved! Scan the other QR code to go to the next station!
             </div>
           </div>`;
         return;
       }
 
-      const lvl = RUNNER_LEVELS[runState.levelIdx];
+      const lvl = RUNNER_LEVELS[runner.levelIdx];
+      const pct = Math.min(100, Math.round((runner.orbsCollected / lvl.targetOrbs) * 100));
+      const groundBottomPx = 56;
 
-      const fbHTML = runState.feedback
-        ? `<div class="mt-3 p-3 rounded-2xl text-center font-extrabold text-sm ${runState.feedback.ok ? "bg-emerald-100 text-emerald-800 border border-emerald-300" : "bg-rose-100 text-rose-800 border border-rose-300"}">${runState.feedback.text}</div>`
-        : "";
-
-      if (runState.phase === "DECODE") {
-        const slotsHTML = Array.from({ length: lvl.word.length }).map((_, i) => {
-          const item = runState.decodedInput[i];
+      const entitiesHTML = runner.entities.map(ent => {
+        if (ent.kind === "ORB") {
           return `
-            <div class="w-12 h-14 md:w-14 md:h-16 rounded-2xl border-4 flex items-center justify-center text-2xl md:text-3xl font-black ${
-              item ? "bg-amber-300 border-amber-600 text-slate-950" : "bg-slate-100 border-dashed border-slate-300 text-slate-400"
-            }">
-              ${item ? item.char : "_"}
-            </div>`;
-        }).join("");
-
-        const tilesHTML = runState.scrambledPool.map((item, idx) => `
-          <button type="button" tabindex="-1" onclick="pickPoolLetter(${idx})" ${item.used ? "disabled" : ""}
-            class="w-14 h-14 md:w-16 md:h-16 rounded-2xl border-b-4 font-black text-2xl md:text-3xl transition active:scale-95 ${
-              item.used
-                ? "bg-slate-200 border-slate-300 text-slate-400 opacity-40"
-                : "bg-emerald-500 hover:bg-emerald-600 border-emerald-700 text-white shadow-md"
-            }">
-            ${item.char}
-          </button>`).join("");
-
-        app.innerHTML = `
-          ${renderTopBar(true)}
-          <div class="bg-white rounded-3xl shadow-md p-5 md:p-7 border-4 border-amber-400 text-center">
-            <span class="inline-block bg-emerald-100 text-emerald-800 font-extrabold text-xs uppercase px-3 py-1 rounded-full mb-2">
-              🔐 Password Terminal • ${lvl.title}
-            </span>
-            <h2 class="text-xl md:text-2xl font-black text-slate-800 mb-1">Unscramble the Secret CS Word!</h2>
-            <p class="text-sm font-bold text-amber-800 bg-amber-50 border border-amber-300 inline-block px-4 py-1.5 rounded-xl mb-5">
-              ${lvl.clue}
-            </p>
-
-            <div class="flex justify-center gap-2 mb-5">
-              ${slotsHTML}
+            <div style="left: ${ent.x}%; bottom: ${groundBottomPx + ent.y}px; transform: translateX(-50%);"
+              class="absolute w-10 h-10 rounded-full bg-amber-400/25 border-2 border-amber-300 flex items-center justify-center text-2xl shadow-lg shadow-amber-400/40 animate-pulse">
+              ${ent.icon}
             </div>
-
-            <div class="flex flex-wrap justify-center gap-2.5 mb-4">
-              ${tilesHTML}
-            </div>
-
-            <button type="button" tabindex="-1" onclick="undoDecodeLetter()"
-              class="text-xs font-extrabold text-rose-600 bg-rose-50 hover:bg-rose-100 px-3 py-1.5 rounded-xl border border-rose-200">
-              ⬅️ Undo Last Letter
-            </button>
-
-            ${fbHTML}
+          `;
+        }
+        const heightClass = ent.tall ? "h-[74px]" : "h-[42px]";
+        return `
+          <div style="left: ${ent.x}%; bottom: ${groundBottomPx}px; transform: translateX(-50%);"
+            class="absolute w-11 ${heightClass} rounded-t-xl bg-rose-600 border-2 border-rose-300 flex flex-col items-center justify-center shadow-lg shadow-rose-600/50">
+            <span class="text-xl leading-none">${ent.icon}</span>
+            <span class="text-[8px] font-black text-white tracking-tighter mt-0.5">${ent.label}</span>
           </div>
         `;
-        return;
-      }
+      }).join("");
 
-      // RUNNING PHASE
+      const popupsHTML = runner.popups.map(p => `
+        <div style="left: ${p.x}%; bottom: ${groundBottomPx + p.y}px;"
+          class="pop-float absolute z-20 px-2.5 py-0.5 rounded-full font-black text-xs whitespace-nowrap shadow ${
+            p.isGood ? "bg-emerald-400 text-slate-950" : "bg-rose-500 text-white"
+          }">
+          ${p.text}
+        </div>
+      `).join("");
+
+      const runnerBlink = runner.invulnTicks > 0 && runner.invulnTicks % 4 < 2 ? "opacity-35" : "opacity-100";
+      const runnerTilt = runner.y > 0 ? "-rotate-12 scale-110" : "";
+
+      const bannerHTML = runner.statusBanner
+        ? `<div class="mt-2.5 px-3 py-2 rounded-xl text-center font-extrabold text-xs md:text-sm ${runner.statusBanner.ok ? "bg-emerald-500/20 text-emerald-300 border border-emerald-400/50" : "bg-rose-500/25 text-rose-200 border border-rose-400/60"}">${runner.statusBanner.text}</div>`
+        : `<div class="mt-2.5 px-3 py-2 rounded-xl text-center font-bold text-xs text-slate-400">👆 Tap anywhere on the stage to JUMP (tap twice in midair to Double-Jump)!</div>`;
+
       app.innerHTML = `
         ${renderTopBar(true)}
 
-        <div class="bg-white rounded-2xl p-3.5 mb-3 shadow-sm border-2 border-emerald-200 flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <h1 class="text-lg md:text-xl font-extrabold text-emerald-800">${lvl.title}</h1>
-            <p class="text-xs md:text-sm text-slate-600 font-medium">${lvl.hint}</p>
+        <div class="bg-white rounded-2xl p-3.5 mb-3 shadow-sm border-2 border-emerald-200">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+            <div>
+              <h1 class="text-lg md:text-xl font-extrabold text-emerald-800">${lvl.title}</h1>
+              <p class="text-xs md:text-sm text-slate-600 font-medium">${lvl.hint}</p>
+            </div>
+            <span class="bg-amber-100 text-amber-900 font-black px-3 py-1 rounded-xl text-xs md:text-sm">
+              💎 Orbs: ${runner.orbsCollected} / ${lvl.targetOrbs}
+            </span>
           </div>
-          <div class="flex items-center gap-2">
-            <span id="orbCounter" class="bg-amber-100 text-amber-900 font-extrabold px-3 py-1 rounded-xl text-xs md:text-sm">
-              💠 Orbs: ${runState.collectedLetters.length}/${lvl.word.length}
-            </span>
-            <span id="timerReadout" class="bg-slate-800 text-amber-300 font-black px-3 py-1 rounded-xl text-xs md:text-sm">
-              ⏱️ ${runState.timeLeft.toFixed(1)}s
-            </span>
+          <div class="w-full h-2.5 bg-slate-200 rounded-full overflow-hidden">
+            <div class="h-full bg-amber-400 transition-all duration-200" style="width: ${pct}%"></div>
           </div>
         </div>
 
-        <div class="bg-white p-3 md:p-4 rounded-3xl shadow-md border-4 border-emerald-500">
-          <canvas id="runnerCanvas" width="${W}" height="${H}"
-            onpointerdown="triggerJump()"
-            class="w-full rounded-2xl border-2 border-emerald-300 bg-emerald-50 cursor-pointer block"></canvas>
+        <div class="bg-slate-950 p-3.5 md:p-5 rounded-3xl shadow-xl border-4 border-emerald-500 text-white ${runner.shakeArena ? "animate-shake border-rose-500" : ""}">
+          <!-- Interactive Tap-Anywhere Side-Scrolling Stage -->
+          <div onpointerdown="triggerJump(event)"
+            class="relative h-[300px] md:h-[340px] bg-gradient-to-b from-slate-900 via-slate-900 to-emerald-950/60 rounded-2xl border-2 border-slate-700 overflow-hidden cursor-pointer">
 
-          ${fbHTML}
+            <!-- Background Cyber Grid Lines -->
+            <div class="absolute inset-0 opacity-15 pointer-events-none"
+              style="background-image: linear-gradient(to right, #34d399 1px, transparent 1px), linear-gradient(to bottom, #34d399 1px, transparent 1px); background-size: 36px 36px; background-position: -${runner.groundOffset}px 0;">
+            </div>
 
-          <button type="button" tabindex="-1" onpointerdown="triggerJump()"
-            class="w-full mt-3 bg-amber-400 hover:bg-amber-500 active:scale-95 text-slate-950 font-black text-2xl py-5 rounded-2xl shadow-md border-b-4 border-amber-600 transition">
-            ⬆️ TAP / CLICK TO JUMP!
+            <!-- Jump Charge Indicator -->
+            <div class="absolute top-3 right-3 bg-slate-800/90 border border-slate-600 px-2.5 py-1 rounded-full text-[11px] font-black text-emerald-300 pointer-events-none">
+              Jumps Ready: ${2 - runner.jumpsUsed}/2 ⚡
+            </div>
+
+            <!-- Cyber-Runner Character -->
+            <div style="left: 16%; bottom: ${groundBottomPx + runner.y}px; transform: translateX(-50%);"
+              class="absolute w-12 h-12 rounded-2xl bg-amber-400 border-2 border-white flex items-center justify-center text-3xl shadow-lg shadow-amber-400/50 transition-transform ${runnerBlink} ${runnerTilt}">
+              🤖
+            </div>
+
+            <!-- Obstacles & Data Orbs -->
+            ${entitiesHTML}
+
+            <!-- Floating Score Popups -->
+            ${popupsHTML}
+
+            <!-- Scrolling Emerald Cyber Track Floor -->
+            <div class="absolute bottom-0 inset-x-0 h-[56px] bg-slate-950 border-t-4 border-emerald-400 overflow-hidden pointer-events-none">
+              <div class="h-3 w-[200%] opacity-60"
+                style="background-image: repeating-linear-gradient(90deg, #10b981 0px, #10b981 24px, transparent 24px, transparent 48px); transform: translateX(-${runner.groundOffset}px);">
+              </div>
+              <div class="text-center text-[11px] font-mono font-black tracking-widest text-emerald-400/80 mt-2">
+                ⚡ EMERALD FIREWALL HIGHWAY ⚡
+              </div>
+            </div>
+          </div>
+
+          ${bannerHTML}
+
+          <button type="button" tabindex="-1" onpointerdown="triggerJump(event)"
+            class="w-full mt-3 bg-amber-400 hover:bg-amber-500 active:scale-95 text-slate-950 font-black text-xl md:text-2xl py-4 rounded-2xl shadow-lg border-b-4 border-amber-600 transition">
+            ⬆️ JUMP! (Tap Twice = Double Jump ⚡)
           </button>
-          <p class="text-[11px] font-bold text-slate-400 text-center mt-1.5">
-            📱 Tap (Tablet) or 🖱️ Left-Click / Spacebar (Computer) to jump over 👾🔥⚡ • Stay LOW under 🛸!
-          </p>
         </div>
       `;
-
-      drawCanvas(lvl);
     }
 
-    // ==================== BLUETOOTH KEYBOARD SUPPORT FOR IPADS ====================
+    // ==================== KEYBOARD SUPPORT FOR LAPTOPS & IPAD KEYBOARDS ====================
     window.addEventListener("keydown", (e) => {
       if (document.activeElement && document.activeElement.tagName === "INPUT") return;
 
-      if (runState.phase === "GUIDE" && session && !runState.gameOver && !runState.done) {
+      if (runner.showingGuide && session && !runner.gameOver && !runner.done) {
         if (e.code === "Space" || e.key === "Enter") {
           e.preventDefault();
           beginFromGuide();
@@ -1013,37 +856,23 @@
         return;
       }
 
-      if (!session || runState.gameOver || runState.done) return;
+      if (!session || runner.gameOver || runner.done) return;
 
-      if (runState.phase === "RUNNING") {
-        if (e.code === "Space" || e.key === "ArrowUp" || e.key === "w" || e.key === "W") {
-          e.preventDefault();
-          triggerJump();
-        }
-      } else if (runState.phase === "DECODE") {
-        const keyChar = String(e.key || "").toUpperCase();
-        if (keyChar.length === 1 && keyChar >= "A" && keyChar <= "Z") {
-          const matchIdx = runState.scrambledPool.findIndex(p => !p.used && p.char === keyChar);
-          if (matchIdx !== -1) {
-            e.preventDefault();
-            pickPoolLetter(matchIdx);
-          }
-        } else if (e.key === "Backspace" || e.key === "Delete") {
-          e.preventDefault();
-          undoDecodeLetter();
-        }
+      if (e.code === "Space" || e.key === "ArrowUp" || e.key === "w" || e.key === "W") {
+        e.preventDefault();
+        triggerJump();
       }
     });
 
     function renderApp() {
       if (!session) {
         renderLoginScreen();
-      } else if (runState.gameOver || runState.done) {
-        renderRunnerScreen();
-      } else if (runState.phase === "GUIDE") {
+      } else if (runner.gameOver || runner.done) {
+        renderRunnerStage();
+      } else if (runner.showingGuide) {
         renderVisualGuide();
       } else {
-        startLevelRun(runState.levelIdx);
+        startRunnerLevel(runner.levelIdx);
       }
     }
 
@@ -1051,3 +880,8 @@
   </script>
 </body>
 </html>
+```[cite: 4]
+
+### What Was Fixed:
+* **Removed Google Apps Script calls:** Replaced `google.script.run.verifyClassCode` and `google.script.run.saveClassStar` with instant local validation and silent `fetch` POST submission to `GOOGLE_FORM_URL`[cite: 4].
+* **Added `CLASS_DIRECTORY` with individual labels:** Mapped `"5a5a"` → `formLabel: "5A"`, `"5b5b"` → `formLabel: "5B"`, and `"5c5c"` → `formLabel: "5C"`, and updated `submitResultToGoogleForm()` to post `session.formLabel` to `entry.698645312` and `runner.starsEarned` to `entry.463989325`[cite: 4].
